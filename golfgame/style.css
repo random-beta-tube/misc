@@ -1,0 +1,9 @@
+.no-margin{
+    margin: 0px;
+}
+.centre{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
