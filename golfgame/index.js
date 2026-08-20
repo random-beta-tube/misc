@@ -22,7 +22,7 @@ game = {
         }
         let sf = window_width / this.game_width
         if (sf == this.game_to_real_scale_factor) return null
-
+        
         this.game_to_real_scale_factor = window_width / this.game_width;
         window_width = Math.floor(window_width);
         window_height = Math.floor(window_height);
@@ -30,7 +30,9 @@ game = {
         this.canvas.height = window_height;
         this.canvas.style.width = window_width + "px";
         this.canvas.style.height = window_height + "px";
-    
+        document.dispatchEvent(new CustomEvent('canvas_size_changed', {
+            detail: {new_sf: this.game_to_real_scale_factor}
+        }));
     },
     clear_screen(){
         this.ctx.fillRect(0,0,this.game_width*this.game_to_real_scale_factor,this.game_height*this.game_to_real_scale_factor);
@@ -40,10 +42,11 @@ game = {
         this.configure_canvas();
         this.clear_screen();
 
-        if (this.img.is_ready){
-        this.img.x += 10 * dt;
+        this.img.x = 500 + 100*Math.sin(timestamp/1000);
+        this.img.y = 250 + 100*Math.cos(timestamp/1000);
+        this.img.angle = -timestamp / 1000;
+        this.img.scale_factor = 1 + Math.sin(timestamp/500) / 4
         this.img.draw();
-        }
 
         this.last_update = timestamp;
         requestAnimationFrame(t => this.game_loop(t));
@@ -52,7 +55,7 @@ game = {
     init(){
         this.configure_canvas();
         console.log(this.game_to_real_scale_factor)
-        this.img = new ImageWrapper('./celtic.svg', this.ctx, 0, 0, this.game_to_real_scale_factor);
+        this.img = new ImageWrapper('./celtic.svg', this.ctx, 500, 250, this.game_to_real_scale_factor);
         requestAnimationFrame(t => this.game_loop(t));
     },
 
