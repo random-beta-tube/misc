@@ -1,6 +1,8 @@
 game = {
     game_width: 1000,
     game_height: 500,
+    mouse_x: -1,
+    mouse_y: -1,
     prev_window_width: 0,
     prev_window_height: 0,
     game_to_real_scale_factor: null,
@@ -35,6 +37,7 @@ game = {
         }));
     },
     clear_screen(){
+        this.ctx.fillStyle = "#666666";
         this.ctx.fillRect(0,0,this.game_width*this.game_to_real_scale_factor,this.game_height*this.game_to_real_scale_factor);
     },
     game_loop(timestamp){
@@ -47,6 +50,7 @@ game = {
         this.img.angle = -timestamp / 1000;
         this.img.scale_factor = 1 + Math.sin(timestamp/500) / 4
         this.img.draw();
+        this.btn.draw();
 
         this.last_update = timestamp;
         requestAnimationFrame(t => this.game_loop(t));
@@ -54,10 +58,13 @@ game = {
 
     init(){
         this.configure_canvas();
-        console.log(this.game_to_real_scale_factor)
         this.img = new ImageWrapper('./celtic.svg', this.ctx, 500, 250, this.game_to_real_scale_factor);
+        this.btn = new Button(100, 50, "Singleplayer", this.ctx, 500, 250, this.game_to_real_scale_factor)
+        this.canvas.addEventListener('mousemove', e => {
+            this.mouse_x = e.offsetX / this.game_to_real_scale_factor;
+            this.mouse_y = e.offsetY / this.game_to_real_scale_factor;
+        });
         requestAnimationFrame(t => this.game_loop(t));
     },
-
 }
 game.init()
