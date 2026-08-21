@@ -45,12 +45,10 @@ game = {
         this.configure_canvas();
         this.clear_screen();
 
-        this.img.x = 500 + 100*Math.sin(timestamp/1000);
-        this.img.y = 250 + 100*Math.cos(timestamp/1000);
-        this.img.angle = -timestamp / 1000;
-        this.img.scale_factor = 1 + Math.sin(timestamp/500) / 4
-        this.img.draw();
-        this.btn.draw();
+
+        //this.img.draw();
+        //this.btn.draw();
+        scene_manager.tick(dt, timestamp);
 
         this.last_update = timestamp;
         requestAnimationFrame(t => this.game_loop(t));
@@ -58,8 +56,18 @@ game = {
 
     init(){
         this.configure_canvas();
-        this.img = new ImageWrapper('./celtic.svg', this.ctx, 500, 250, this.game_to_real_scale_factor);
-        this.btn = new Button(100, 50, "Singleplayer", this.ctx, 500, 250, this.game_to_real_scale_factor)
+        let scene = new Scene("main-menu")
+        let img = new ImageWrapper('./celtic.svg', this.ctx, 500, 250, this.game_to_real_scale_factor);
+        img.tick = function(dt, timestamp){
+            this.x = 500 + 100*Math.sin(timestamp/1000);
+            this.y = 250 + 100*Math.cos(timestamp/1000);
+            this.angle = -timestamp / 1000;
+            this.scale_factor = 1 + Math.sin(timestamp/500) / 4
+        }
+        scene.add_object(img);
+        scene.add_object(new Button(90, 25, "Singleplayer", this.ctx, 500, 250, this.game_to_real_scale_factor, 1.5));
+        scene_manager.add_scene(scene);
+        scene_manager.change_scene("main-menu")
         this.canvas.addEventListener('mousemove', e => {
             this.mouse_x = e.offsetX / this.game_to_real_scale_factor;
             this.mouse_y = e.offsetY / this.game_to_real_scale_factor;
