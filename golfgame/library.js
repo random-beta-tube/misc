@@ -1,19 +1,19 @@
 scene_manager = {
     current_scene: null,
-    scenes: {},
+    scenes: new Map(),
     add_scene: function (scene){
         const name = scene.name;
-        this.scenes.name = scene;
+        this.scenes.set(name, scene);
     },
     tick: function (dt, timestamp){
         const name = this.current_scene;
-        if (this.current_scene === null) return;
+        if (name === null) return;
         if (!this.current_scene in this.scenes) return;
-        this.scenes.name.tick(dt, timestamp);
-        this.scenes.name.draw();
+        this.scenes.get(name).tick(dt, timestamp);
+        this.scenes.get(name).draw();
     },
     change_scene: function (name){
-        if (!this.current_scene in this.scenes) throw new Error ("Scene not defined");
+        if (!name in this.scenes) throw new Error ("Scene not defined");
         this.current_scene = name;
     }
 }
@@ -97,33 +97,34 @@ class ImageWrapper extends VisibleObject{
     }
 }
 class Button extends VisibleObject{
-    constructor(width, height, text, ...args){
+    constructor(width, height, text, func, ...args){
         super(false, ...args);
         this.width = width;
         this.height = height;
         this.text = text;
-        document.addEventListener('click', e => {
+        this.on_click_function = () => {
             if (this.x-this.width/2 < game.mouse_x && game.mouse_x < this.x+this.width/2 && this.y-this.height/2 < game.mouse_y && game.mouse_y < this.y+this.height/2){
-                console.log('yes')
-            }
-        })
+                func();
+            };
+        };
+        document.addEventListener('click', e => this.on_click_function());
         this.is_ready = true;
     }
     draw_in_world_space(){
         this.parent_ctx.translate(-this.width/2, -this.height/2) //centre
 
         this.parent_ctx.beginPath();
-        this.parent_ctx.roundRect(0, this.height * 0.1, this.width, this.height, Math.min(this.width, this.height) * 0.1);
+        this.parent_ctx.roundRect(0, this.height * 0.1, this.width, this.height * 0.9, Math.min(this.width, this.height) * 0.1);
         this.parent_ctx.fillStyle = "#008d00";
         this.parent_ctx.fill();
 
         this.parent_ctx.beginPath();
-        this.parent_ctx.roundRect(0, 0, this.width, this.height, Math.min(this.width, this.height) * 0.1);
+        this.parent_ctx.roundRect(0, 0, this.width, this.height * 0.9, Math.min(this.width, this.height) * 0.1);
         this.parent_ctx.fillStyle = "#0ab80a";
         this.parent_ctx.fill();
         
         this.parent_ctx.beginPath();
-        this.parent_ctx.roundRect(0, 0, this.width, this.height * 1.1, Math.min(this.width, this.height) * 0.1);
+        this.parent_ctx.roundRect(0, 0, this.width, this.height, Math.min(this.width, this.height) * 0.1);
 
         this.parent_ctx.lineWidth = 1;
         this.parent_ctx.strokeStyle = "#000000";

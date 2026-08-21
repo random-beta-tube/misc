@@ -56,7 +56,13 @@ game = {
 
     init(){
         this.configure_canvas();
-        let scene = new Scene("main-menu")
+
+        let main_menu = new Scene("main-menu")
+        main_menu.add_object(new Button(90, 25, "Singleplayer", e => {console.log('hi');scene_manager.change_scene("game-scene")}, this.ctx, 500, 250, this.game_to_real_scale_factor, 1.5));
+        scene_manager.add_scene(main_menu);
+        console.log(main_menu)
+
+        let game_scene = new Scene("game-scene")
         let img = new ImageWrapper('./celtic.svg', this.ctx, 500, 250, this.game_to_real_scale_factor);
         img.tick = function(dt, timestamp){
             this.x = 500 + 100*Math.sin(timestamp/1000);
@@ -64,10 +70,10 @@ game = {
             this.angle = -timestamp / 1000;
             this.scale_factor = 1 + Math.sin(timestamp/500) / 4
         }
-        scene.add_object(img);
-        scene.add_object(new Button(90, 25, "Singleplayer", this.ctx, 500, 250, this.game_to_real_scale_factor, 1.5));
-        scene_manager.add_scene(scene);
-        scene_manager.change_scene("main-menu")
+        game_scene.add_object(img)
+        scene_manager.add_scene(game_scene);
+        scene_manager.change_scene("main-menu");
+
         this.canvas.addEventListener('mousemove', e => {
             this.mouse_x = e.offsetX / this.game_to_real_scale_factor;
             this.mouse_y = e.offsetY / this.game_to_real_scale_factor;
