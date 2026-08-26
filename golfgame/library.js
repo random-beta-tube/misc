@@ -1,24 +1,48 @@
+add_canvas_size_change_listener = obj => {
+    obj.world_to_canvas_sf = game.game_to_real_scale_factor;
+    document.addEventListener('canvas_size_changed', e => {
+        obj.world_to_canvas_sf = e.detail.new_sf;
+    });
+}
+io_manager = {
+    mouse_x: -1,
+    mouse_y: -1,
+    init: function (canvas){
+        add_canvas_size_change_listener(this);
+        canvas.addEventListener('mousemove', e => {
+            this.mouse_x = e.offsetX / this.world_to_canvas_sf;
+            this.mouse_y = e.offsetY / this.world_to_canvas_sf;
+        });
+        canvas.addEventListener('click', e => {
+            scene_manager.pass_function('on_click', this.mouse_x, this.mouse_y);
+        })
+    }
+}
 scene_manager = {
-    current_scene: null,
+    current_scene_name: null,
+    get current_scene() {return this.scenes.get(this.current_scene_name);},
     scenes: new Map(),
     add_scene: function (scene){
         const name = scene.name;
         this.scenes.set(name, scene);
     },
     tick: function (dt, timestamp){
-        const name = this.current_scene;
-        if (name === null) return;
-        if (!this.current_scene in this.scenes) return;
-        this.scenes.get(name).tick(dt, timestamp);
-        this.scenes.get(name).draw();
+        if (this.current_scene_name === null) return;
+        if (!this.current_scene_name in this.scenes) return;
+        this.current_scene.tick(dt, timestamp);
+        this.current_scene.draw();
     },
     change_scene: function (name){
         if (!name in this.scenes) throw new Error ("Scene not defined");
-        this.current_scene = name;
+        this.current_scene_name = name;
+    },
+    pass_function: function (func_name, ...args){
+        this.current_scene[func_name](...args);
     }
 }
-class Scene{
+class Scene extends EventTarget{
     constructor(name){
+        super();
         this.name = name;
         this.objects = [];
     }
@@ -30,6 +54,9 @@ class Scene{
     }
     draw(){
         this.objects.forEach(e => e.draw());
+    }
+    on_click(...args){
+        this.objects.forEach(e => e.on_click(...args))
     }
 }
 class VisibleObject extends EventTarget{
@@ -74,6 +101,8 @@ class VisibleObject extends EventTarget{
     }
     tick() {return null}
     get effective_sf() {return this.world_to_canvas_space_sf * this.scale_factor}
+    on_click() {return null}
+    
 }
 class ImageWrapper extends VisibleObject{
     constructor(file, ...args){
@@ -102,13 +131,8 @@ class Button extends VisibleObject{
         this.width = width;
         this.height = height;
         this.text = text;
-        this.on_click_function = () => {
-            if (this.x-this.width/2 < game.mouse_x && game.mouse_x < this.x+this.width/2 && this.y-this.height/2 < game.mouse_y && game.mouse_y < this.y+this.height/2){
-                func();
-            };
-        };
-        document.addEventListener('click', e => this.on_click_function());
         this.is_ready = true;
+        this.on_click_function = func;
     }
     draw_in_world_space(){
         this.parent_ctx.translate(-this.width/2, -this.height/2) //centre
@@ -137,5 +161,12 @@ class Button extends VisibleObject{
         this.parent_ctx.textAlign = "center";
         this.parent_ctx.textBaseline = "middle";
         this.parent_ctx.fillText(this.text, 0, 0, this.width);
+    }
+    on_click(mx, my){
+        let w = this.width * this.scale_factor;
+        let h = this.height * this.scale_factor;
+        if (this.x-w/2 < io_manager.mouse_x && io_manager.mouse_x < this.x+w/2 && this.y-h/2 < io_manager.mouse_y && io_manager.mouse_y < this.y+h/2){
+            this.on_click_function();
+        };
     }
 }

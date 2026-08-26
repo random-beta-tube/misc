@@ -1,8 +1,6 @@
 game = {
     game_width: 1000,
     game_height: 500,
-    mouse_x: -1,
-    mouse_y: -1,
     prev_window_width: 0,
     prev_window_height: 0,
     game_to_real_scale_factor: null,
@@ -56,11 +54,14 @@ game = {
 
     init(){
         this.configure_canvas();
+        io_manager.init(this.canvas);
 
         let main_menu = new Scene("main-menu")
-        main_menu.add_object(new Button(90, 25, "Singleplayer", e => {console.log('hi');scene_manager.change_scene("game-scene")}, this.ctx, 500, 250, this.game_to_real_scale_factor, 1.5));
+        main_menu.add_object(new Button(120, 25, "Singleplayer", e => {scene_manager.change_scene("game-scene")}, this.ctx, 500, 200, this.game_to_real_scale_factor, 1.5));
+        main_menu.add_object(new Button(120, 25, "Multiplayer", e => {window.alert("Sorry, multiplayer is unimplemented.")}, this.ctx, 500, 250, this.game_to_real_scale_factor, 1.5));
+        main_menu.add_object(new Button(120, 25, "Credit", e => {window.alert("Sorry, the credit screen is unimplemented.")}, this.ctx, 500, 300, this.game_to_real_scale_factor, 1.5));
+
         scene_manager.add_scene(main_menu);
-        console.log(main_menu)
 
         let game_scene = new Scene("game-scene")
         let img = new ImageWrapper('./celtic.svg', this.ctx, 500, 250, this.game_to_real_scale_factor);
@@ -73,11 +74,6 @@ game = {
         game_scene.add_object(img)
         scene_manager.add_scene(game_scene);
         scene_manager.change_scene("main-menu");
-
-        this.canvas.addEventListener('mousemove', e => {
-            this.mouse_x = e.offsetX / this.game_to_real_scale_factor;
-            this.mouse_y = e.offsetY / this.game_to_real_scale_factor;
-        });
         requestAnimationFrame(t => this.game_loop(t));
     },
 }
